@@ -1,12 +1,24 @@
 {
 	"name": "react-glowcore",
 	"version": "0.1.0",
-	"description": "Lightweight React primitive that applies a cursor-tracking glow effect with zero DOM cloning and minimal overhead",
+	"description": "A lightweight React primitive that applies a cursor-tracking glow effect with zero DOM cloning and minimal overhead",
+	"author": "Umut Gencay ZORLU",
+	"license": "MIT",
 	"main": "./dist/index.js",
 	"module": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"files": [
 		"dist"
+	],
+	"keywords": [
+		"react",
+		"glow",
+		"cursor",
+		"hover",
+		"animation",
+		"css",
+		"gradients",
+		"ui"
 	],
 	"type": "module",
 	"sideEffects": [
@@ -21,6 +33,14 @@
 			"import": "./dist/styles/index.js"
 		},
 		"./styles/glow.css": "./dist/styles/glow.css"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ugzorlu/react-glowcore.git"
+	},
+	"homepage": "https://github.com/ugzorlu/react-glowcore",
+	"bugs": {
+		"url": "https://github.com/ugzorlu/react-glowcore/issues"
 	},
 	"scripts": {
 		"dev": "vite",
