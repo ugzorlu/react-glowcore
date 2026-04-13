@@ -1,0 +1,196 @@
+/**
+ * Glow effect styling primitives for React Glowcore
+ * 
+ * This stylesheet provides pre-defined glow effects that work with the useGlow hook.
+ * It uses CSS custom properties for full customization without modifying library code.
+ * 
+ * **Display Modes (controlled by useGlow displayMode option):**
+ * - `border` (default): Glow appears only on element edges via CSS masking
+ * - `fill`: Glow appears on edges AND fills element interior
+ * 
+ * **CSS Custom Properties:**
+ * - `--glow-color`: Glow color (default: rgb(236 72 153 / 1))
+ * - `--glow-padding`: Border glow thickness in pixels (default: 2px)
+ * - `--glow-blur-radius`: Glow fade distance as percentage (default: 80%)
+ * 
+ * **To use:** 
+ * ```ts
+ * import 'react-glowcore/styles'
+ * ```
+ * 
+ * Or import the CSS directly:
+ * ```ts
+ * import 'react-glowcore/styles/glow.css'
+ * ```
+ * 
+ * **Example with useGlow:**
+ * ```tsx
+ * const { ref } = useGlow<HTMLDivElement>({
+ *   displayMode: 'fill',  // Shows glow on border and inside
+ *   style: {
+ *     color: 'rgb(59 130 246 / 1)',
+ *     padding: '4px',
+ *     blurRadius: '70%'
+ *   }
+ * })
+ * return <div ref={ref} className="glow">Content</div>
+ * ```
+ * 
+ * **Custom CSS example:**
+ * ```css
+ * .my-glow-card {
+ *   --glow-color: rgb(59 130 246 / 1);      // Blue
+ *   --glow-padding: 4px;                    // Thicker border
+ *   --glow-blur-radius: 60%;                // Sharper fade
+ * }
+ * ```
+ */
+
+/**
+ * Base glow element styling
+ * 
+ * Provides foundation for glow effects with proper stacking and rendering context.
+ * The useGlow hook applies `data-glow-mode` attribute to control display behavior.
+ */
+.glow {
+	position: relative;
+	isolation: isolate; /* Creates a new stacking context for proper layering */
+}
+
+/**
+ * Glow layer pseudo-element - Border-only mode (default)
+ * 
+ * Creates the radial gradient glow effect that follows the cursor.
+ * Positioned absolutely with negative inset to expand beyond element bounds,
+ * showing glow only in the border area via CSS masking.
+ * 
+ * CSS Variables:
+ * - `--glow-x`, `--glow-y`: Cursor position in pixels (updated by useGlow on pointermove)
+ * - `--glow-color`: Glow color (customizable via CSS or useGlow style option)
+ * - `--glow-padding`: Border thickness in pixels (customizable)
+ * - `--glow-blur-radius`: Radial gradient fade distance (customizable)
+ * 
+ * Mask Logic:
+ * The XOR/exclude composite mask shows ONLY the border area:
+ * - `linear-gradient(#000 0 0) content-box`: Shows content box layer
+ * - `linear-gradient(#000 0 0)`: Shows full element layer
+ * - `mask-composite: exclude`: Shows only the difference (border padding area)
+ */
+.glow[data-glow-mode="border"]::before {
+	content: "";
+	position: absolute;
+
+	/* Expands outward to show glow beyond element border */
+	inset: calc(-1 * var(--glow-padding, 2px));
+	border-radius: inherit;
+
+	/* Padding creates the "border" area for masking */
+	padding: var(--glow-padding, 2px);
+
+	/* Radial gradient follows cursor position via CSS variables from useGlow */
+	background: radial-gradient(
+		circle at var(--glow-x, 50%) var(--glow-y, 50%),
+		var(--glow-color, rgb(236 72 153 / 1)),
+		transparent var(--glow-blur-radius, 80%)
+	);
+
+	/* Mask applies XOR logic to show only border area */
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+
+	mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	mask-composite: exclude;
+
+	/* Ensures glow is behind content and doesn't interfere with interaction */
+	pointer-events: none;
+	z-index: -1;
+
+	/* Hidden by default, shown on hover */
+	opacity: 0;
+}
+
+/**
+ * Glow layer pseudo-element - Fill mode
+ * 
+ * Creates the radial gradient glow effect that follows the cursor.
+ * Positioned to fill the entire element (inset: 0), showing glow
+ * on both border and interior. No masking applied in this mode.
+ * 
+ * CSS Variables: Same as border mode
+ * - `--glow-x`, `--glow-y`: Cursor position
+ * - `--glow-color`, `--glow-padding`, `--glow-blur-radius`: Customization
+ */
+.glow[data-glow-mode="fill"]::before {
+	content: "";
+	position: absolute;
+
+	/* Fills entire element (no inset or negative margins) */
+	inset: 0;
+	border-radius: inherit;
+
+	/* No padding needed for fill mode (fills the whole element) */
+	padding: 0;
+
+	/* Radial gradient follows cursor position via CSS variables from useGlow */
+	background: radial-gradient(
+		circle at var(--glow-x, 50%) var(--glow-y, 50%),
+		var(--glow-color, rgb(236 72 153 / 1)),
+		transparent var(--glow-blur-radius, 80%)
+	);
+
+	/* No mask applied - full gradient is visible inside and on edges */
+	mask: none;
+	-webkit-mask: none;
+
+	/* Ensures glow is behind content and doesn't interfere with interaction */
+	pointer-events: none;
+	z-index: -1;
+
+	/* Hidden by default, shown on hover */
+	opacity: 0;
+}
+
+/**
+ * Hover state: Show glow effect for both modes
+ * 
+ * Opacity transition provides visual feedback when hovering.
+ * Respects prefers-reduced-motion via media query below.
+ */
+.glow:hover::before {
+	opacity: 1;
+}
+
+/**
+ * Smooth animation for glow transitions
+ * 
+ * Provides polished visual feedback for opacity and background changes.
+ * Only applied if transitions are supported (modern browsers).
+ */
+@supports (transition: all 0.3s ease) {
+	.glow::before {
+		transition:
+			background 0.3s ease,
+			opacity 0.3s ease;
+	}
+}
+
+/**
+ * Accessibility: Respects prefers-reduced-motion preference
+ * 
+ * Provides static glow for users who prefer reduced animations.
+ * Removes opacity transitions and hover effects for better accessibility.
+ */
+@media (prefers-reduced-motion: reduce) {
+	.glow::before {
+		background: var(--glow-color, rgb(236 72 153 / 0.5));
+		transition: none;
+	}
+
+	.glow:hover::before {
+		opacity: 0.7;
+	}
+}

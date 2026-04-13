@@ -1,0 +1,57 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+dist-ssr
+*.local
+
+# Documentation (keep README.md only for published package)
+*.md
+!README.md
+
+# Component examples and experimental files (not for publishing)
+src/components/GlowCard.example.tsx
+src/components/*.example.*
+
+# Legacy/deprecated files (not for publishing)
+src/core/composeRefs.ts
+
+# dotenv environment variable files
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.vscode-test
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# TypeScript
+*.tsbuildinfo
+
+# Vite logs files
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
