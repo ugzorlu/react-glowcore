@@ -1,6 +1,6 @@
 {
 	"name": "react-glowcore",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "A lightweight React primitive that applies a cursor-tracking glow effect with zero DOM cloning and minimal overhead",
 	"author": "Umut Gencay ZORLU",
 	"license": "MIT",
@@ -44,10 +44,14 @@
 	},
 	"scripts": {
 		"dev": "vite",
-		"build": "tsc -b --emitDeclarationOnly && vite build && mkdir -p dist/styles && cp src/styles/glow.css dist/styles/",
+		"build": "tsc -b --emitDeclarationOnly && vite build && mkdir -p dist/styles && cp src/styles/glow.css dist/styles/ && echo 'import \"./glow.css\";' > dist/styles/index.js",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"prepublishOnly": "npm run build && npm run _swap-npm-readme",
+		"postpublish": "npm run _swap-github-readme",
+		"_swap-npm-readme": "mv README.md README-GITHUB.md.bak && mv README-NPM.md README.md",
+		"_swap-github-readme": "mv README.md README-NPM.md && mv README-GITHUB.md.bak README.md"
 	},
 	"peerDependencies": {
 		"react": "^19.2.4",

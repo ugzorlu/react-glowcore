@@ -20,7 +20,6 @@ dist-ssr
 !README.md
 
 # Component examples and experimental files (not for publishing)
-src/components/GlowCard.example.tsx
 src/components/*.example.*
 
 # Legacy/deprecated files (not for publishing)
@@ -55,3 +54,6 @@ Thumbs.db
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# npm config files
+.npmrc

@@ -12,6 +12,7 @@
  * - `--glow-color`: Glow color (default: rgb(236 72 153 / 1))
  * - `--glow-padding`: Border glow thickness in pixels (default: 2px)
  * - `--glow-blur-radius`: Glow fade distance as percentage (default: 80%)
+ * - `--glow-opacity`: Glow opacity (default: 0 = hidden, managed by useGlow hook)
  * 
  * **To use:** 
  * ```ts
@@ -26,7 +27,9 @@
  * **Example with useGlow:**
  * ```tsx
  * const { ref } = useGlow<HTMLDivElement>({
- *   displayMode: 'fill',  // Shows glow on border and inside
+ *   displayMode: 'fill',     // Shows glow on border and inside
+ *   smoothFade: true,        // Enable smooth fade animations (default)
+ *   fadeOutDuration: 300,    // 300ms fade-out duration
  *   style: {
  *     color: 'rgb(59 130 246 / 1)',
  *     padding: '4px',
@@ -66,6 +69,7 @@
  * 
  * CSS Variables:
  * - `--glow-x`, `--glow-y`: Cursor position in pixels (updated by useGlow on pointermove)
+ * - `--glow-opacity`: Glow opacity (default: 0, set to 1 on pointer enter by useGlow)
  * - `--glow-color`: Glow color (customizable via CSS or useGlow style option)
  * - `--glow-padding`: Border thickness in pixels (customizable)
  * - `--glow-blur-radius`: Radial gradient fade distance (customizable)
@@ -109,8 +113,8 @@
 	pointer-events: none;
 	z-index: -1;
 
-	/* Hidden by default, shown on hover */
-	opacity: 0;
+	/* Applies opacity from CSS variable (default 0 = hidden, animated by useGlow hook) */
+	opacity: var(--glow-opacity, 0);
 }
 
 /**
@@ -122,6 +126,7 @@
  * 
  * CSS Variables: Same as border mode
  * - `--glow-x`, `--glow-y`: Cursor position
+ * - `--glow-opacity`: Glow opacity (default: 0, set to 1 on pointer enter by useGlow)
  * - `--glow-color`, `--glow-padding`, `--glow-blur-radius`: Customization
  */
 .glow[data-glow-mode="fill"]::before {
@@ -150,47 +155,111 @@
 	pointer-events: none;
 	z-index: -1;
 
-	/* Hidden by default, shown on hover */
-	opacity: 0;
+	/* Apply opacity from CSS variable (default 0 = hidden, animated by useGlow hook) */
+	opacity: var(--glow-opacity, 0);
 }
 
 /**
- * Hover state: Show glow effect for both modes
- * 
- * Opacity transition provides visual feedback when hovering.
- * Respects prefers-reduced-motion via media query below.
+ * Base opacity control for the glow pseudo-element.
+ *
+ * **Behavior:**
+ * - Uses `--glow-opacity` as the single source of truth for visibility
+ * - Controlled programmatically via the hook (no reliance on `:hover`)
+ * - Defaults to `0` (fully transparent) when not set
+ *
+ * **Why this approach:**
+ * - Avoids conflicts between CSS pseudo-classes and JS-driven state
+ * - Ensures predictable, frame-consistent transitions
+ * - Keeps animation logic fully controlled by the hook
+ *
+ * **CSS custom properties used:**
+ * - `--glow-opacity`: Opacity value (0–1)
  */
-.glow:hover::before {
-	opacity: 1;
+.glow::before {
+	opacity: var(--glow-opacity, 0);
 }
 
 /**
  * Smooth animation for glow transitions
  * 
- * Provides polished visual feedback for opacity and background changes.
- * Only applied if transitions are supported (modern browsers).
+ * **Behavior:**
+ * - Uses `--glow-opacity` as the single source of truth for visibility
+ * - Controlled programmatically via the hook (no reliance on `:hover`)
+ * - Defaults to `0` (fully transparent) when not set
+ *
+ * **Why this approach:**
+ * - Avoids conflicts between CSS pseudo-classes and JS-driven state
+ * - Ensures predictable, frame-consistent transitions
+ * - Keeps animation logic fully controlled by the hook
+ *
+ * **CSS custom properties used:**
+ * - `--glow-opacity`: Opacity value (0–1)
+ */
+.glow::before {
+	opacity: var(--glow-opacity, 0);
+}
+
+/**
+ * Smooth animation for glow transitions.
+ *
+ * **Behavior:**
+ * - Fade-in always uses a fixed `300ms` duration for consistent feedback
+ * - Fade-out uses `--glow-fade-out-duration` (set via hook on pointer leave)
+ * - Transition mode switches via `[data-glow-leaving]` attribute
+ *
+ * **State handling:**
+ * - Default state (no attribute): fade-in transition (`opacity 0.3s`)
+ * - Leaving state: fade-out transition (custom duration via CSS variable)
+ *
+ * **Why this approach:**
+ * - Separates fade-in and fade-out timing logic
+ * - Prevents CSS variable timing issues during rapid state changes
+ * - Avoids relying on runtime mutation of transition values
+ *
+ * **CSS custom properties used:**
+ * - `--glow-fade-out-duration`: Fade-out duration (e.g., `300ms`)
+ *
+ * **Browser support:**
+ * - Wrapped in `@supports` to ensure transitions are only applied
+ *   in environments that support modern CSS transition features
  */
 @supports (transition: all 0.3s ease) {
 	.glow::before {
 		transition:
 			background 0.3s ease,
-			opacity 0.3s ease;
+			opacity 0.3s ease; /* Default = fade-in */
 	}
+
+	/* When leaving, override ONLY fade-out */
+	.glow[data-glow-leaving]::before {
+		transition:
+			background 0.3s ease,
+			opacity var(--glow-fade-out-duration, 0.3s) ease;
+	}
+}
+
+/**
+ * No-transition mode for instant opacity changes
+ *
+ * Disables CSS transitions when smoothFade is false,
+ * allowing glow to appear and disappear instantly instead of fading.
+ */
+.glow[data-glow-no-transition]::before {
+	transition: none !important;
 }
 
 /**
  * Accessibility: Respects prefers-reduced-motion preference
  * 
- * Provides static glow for users who prefer reduced animations.
- * Removes opacity transitions and hover effects for better accessibility.
+ * Provides static glow without animations for users who prefer reduced motion.
+ * Removes transitions and shows/hides glow instantly on hover.
  */
 @media (prefers-reduced-motion: reduce) {
 	.glow::before {
-		background: var(--glow-color, rgb(236 72 153 / 0.5));
 		transition: none;
 	}
 
 	.glow:hover::before {
-		opacity: 0.7;
+		opacity: 1;
 	}
 }
